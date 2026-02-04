@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bella, Will you be my Valentine?</title>
+  <style>
+    :root{
+      --bg1:#ff6ea8;
+      --bg2:#ffd1dc;
+      --card:#ffffffee;
+      --text:#1f1f1f;
+      --yes:#22c55e;
+      --no:#ef4444;
+      --shadow: 0 18px 40px rgba(0,0,0,.18);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 20%, #fff 0%, transparent 45%),
+        radial-gradient(1000px 700px at 80% 10%, #fff 0%, transparent 45%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* floating hearts */
+    .hearts{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.22;
+    }
+    .heart{
+      position:absolute;
+      width:18px; height:18px;
+      transform: rotate(45deg);
+      background:#ff2f7a;
+      border-radius:4px;
+      animation: floatUp linear infinite;
+    }
+    .heart::before,.heart::after{
+      content:"";
+      position:absolute;
+      width:18px; height:18px;
+      background:#ff2f7a;
+      border-radius:50%;
+    }
+    .heart::before{ left:-9px; top:0; }
+    .heart::after{ left:0; top:-9px; }
+    @keyframes floatUp{
+      from{ transform: translateY(120vh) rotate(45deg); }
+      to{ transform: translateY(-30vh) rotate(45deg); }
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      background:var(--card);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:28px 22px;
+      text-align:center;
+      position:relative;
+      backdrop-filter: blur(6px);
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size: clamp(28px, 4vw, 46px);
+      letter-spacing:-0.02em;
+    }
+    p{
+      margin:0 0 18px;
+      font-size: clamp(16px, 2vw, 18px);
+      opacity:.85;
+    }
+    .big-emoji{
+      font-size: 60px;
+      margin: 6px 0 10px;
+      animation: bop 1.6s ease-in-out infinite;
+      transform-origin:center;
+    }
+    @keyframes bop{
+      0%,100%{ transform: translateY(0) rotate(0deg); }
+      50%{ transform: translateY(-4px) rotate(-2deg); }
+    }
+
+    .buttons{
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      padding: 14px 22px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: .01em;
+      box-shadow: 0 10px 20px rgba(0,0,0,.12);
+      transition: transform .12s ease, filter .12s ease, box-shadow .12s ease, min-width .12s ease;
+      user-select:none;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+
+    #yesBtn{
+      background: linear-gradient(180deg, #34d399, #16a34a);
+      color:white;
+      min-width: 190px;
+    }
+    #noBtn{
+      background: linear-gradient(180deg, #fb7185, #ef4444);
+      color:white;
+      min-width: 190px;
+    }
+
+    .hint{
+      margin-top:14px;
+      font-size: 13px;
+      opacity:.65;
+    }
+
+    /* modal */
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.35);
+      display:none;
+      place-items:center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .overlay.show{ display:grid; }
+
+    .modal{
+      width:min(560px, 92vw);
+      background:white;
+      border-radius: 26px;
+      padding: 22px 18px;
+      text-align:center;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .modal h2{
+      margin:10px 0 6px;
+      font-size: clamp(28px, 3.6vw, 40px);
+      letter-spacing:-0.02em;
+    }
+    .modal p{
+      margin: 0 0 16px;
+      opacity:.85;
+      font-size: 18px;
+    }
+    .modal .close{
+      background:#111827;
+      color:white;
+      padding: 12px 18px;
+      font-size:16px;
+      box-shadow:none;
+    }
+
+    /* confetti canvas */
+    #confetti{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index: 60;
+      display:none;
+    }
+    #confetti.show{ display:block; }
+
+    /* tiny shake */
+    .shake{
+      animation: shake .22s ease-in-out 2;
+    }
+    @keyframes shake{
+      0%{ transform: translateX(0); }
+      25%{ transform: translateX(-6px); }
+      50%{ transform: translateX(6px); }
+      75%{ transform: translateX(-4px); }
+      100%{ transform: translateX(0); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts" id="hearts"></div>
+  <canvas id="confetti"></canvas>
+
+  <main class="card" id="card">
+    <div class="big-emoji">💘</div>
+    <h1>Bella, Will you be my Valentine?</h1>
+    <p>(Pick the right answer 😇)</p>
+
+    <div class="buttons">
+      <button id="yesBtn">YES 💚</button>
+      <button id="noBtn">NO 💔</button>
+    </div>
+
+    <div class="hint">Warning: “NO” becomes… complicated 😈</div>
+  </main>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div style="font-size:58px; margin: 8px 0 4px;">🎉💖🥰</div>
+      <h2 id="modalTitle">YAYYY I LOVE YOU!!!</h2>
+      <p>Best Valentine ever ❤️</p>
+      <button class="close" id="closeBtn">Aww okay 😘</button>
+    </div>
+  </div>
+
+  <script>
+    // Floating hearts
+    const heartsWrap = document.getElementById("hearts");
+    const HEART_COUNT = 24;
+    for (let i = 0; i < HEART_COUNT; i++){
+      const h = document.createElement("div");
+      h.className = "heart";
+      const left = Math.random() * 100;
+      const dur = 6 + Math.random() * 10;
+      const delay = Math.random() * -dur;
+      const size = 10 + Math.random() * 18;
+      h.style.left = left + "vw";
+      h.style.animationDuration = dur + "s";
+      h.style.animationDelay = delay + "s";
+      h.style.width = size + "px";
+      h.style.height = size + "px";
+      heartsWrap.appendChild(h);
+    }
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const card   = document.getElementById("card");
+
+    const overlay = document.getElementById("overlay");
+    const closeBtn = document.getElementById("closeBtn");
+
+    // NO phrases (in order)
+    const noPhrases = [
+      "Are you sure? 😭",
+      "That hurts 😢",
+      "Why? 🥺",
+      "Please reconsider 🙏",
+      "HIT YES 😈"
+    ];
+
+    let noClicks = 0;
+    let yesScale = 1;
+    let noScale  = 1;
+    let noIsAlsoYes = false;
+
+    function applyScales(){
+      yesBtn.style.transform = `scale(${yesScale})`;
+      noBtn.style.transform  = `scale(${noScale})`;
+
+      yesBtn.style.minWidth = (190 + (yesScale - 1) * 140) + "px";
+      noBtn.style.minWidth  = Math.max(110, (190 - noClicks * 18)) + "px";
+    }
+
+    function doYes(){
+      showModal();
+      popConfetti();
+    }
+
+    noBtn.addEventListener("click", () => {
+      if (noIsAlsoYes) return doYes();
+
+      noClicks++;
+
+      // change to next phrase (cap at last)
+      const idx = Math.min(noClicks - 1, noPhrases.length - 1);
+      noBtn.textContent = noPhrases[idx];
+
+      // shrink NO, grow YES
+      noScale = Math.max(0.45, noScale - 0.14);
+      yesScale = Math.min(2.35, yesScale + 0.16);
+
+      // drama shake
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+
+      applyScales();
+
+      // On final phrase, convert NO into a YES button too (both act as YES)
+      if (idx === noPhrases.length - 1) {
+        noIsAlsoYes = true;
+
+        // Make it look like YES
+        noBtn.textContent = "YES 💚";
+        noBtn.style.background = getComputedStyle(yesBtn).background;
+        noBtn.style.filter = "none";
+        noBtn.style.boxShadow = "0 10px 20px rgba(0,0,0,.12)";
+      }
+    });
+
+    yesBtn.addEventListener("click", doYes);
+
+    closeBtn.addEventListener("click", () => hideModal());
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) hideModal();
+    });
+
+    function showModal(){
+      overlay.classList.add("show");
+      overlay.setAttribute("aria-hidden","false");
+    }
+    function hideModal(){
+      overlay.classList.remove("show");
+      overlay.setAttribute("aria-hidden","true");
+    }
+
+    // Confetti
+    const confettiCanvas = document.getElementById("confetti");
+    const ctx = confettiCanvas.getContext("2d");
+    let confettiAnim = null;
+    let pieces = [];
+
+    function resizeCanvas(){
+      confettiCanvas.width = window.innerWidth * devicePixelRatio;
+      confettiCanvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function popConfetti(){
+      confettiCanvas.classList.add("show");
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const count = 200;
+
+      pieces = Array.from({length: count}, () => ({
+        x: w/2 + (Math.random()*140 - 70),
+        y: h/3 + (Math.random()*40 - 20),
+        vx: (Math.random()*10 - 5),
+        vy: (Math.random()*-12 - 6),
+        g: 0.24 + Math.random()*0.14,
+        r: 3 + Math.random()*6,
+        a: 1,
+        rot: Math.random()*Math.PI,
+        vr: (Math.random()*0.25 - 0.125),
+      }));
+
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      const start = performance.now();
+
+      const tick = (t) => {
+        const elapsed = t - start;
+        ctx.clearRect(0,0,w,h);
+
+        for (const p of pieces){
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.g;
+          p.rot += p.vr;
+          p.a = Math.max(0, 1 - elapsed/2300);
+
+          ctx.save();
+          ctx.globalAlpha = p.a;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+
+          const hue = Math.floor(Math.random()*360);
+          ctx.fillStyle = `hsl(${hue} 90% 60%)`;
+          ctx.fillRect(-p.r, -p.r, p.r*2.4, p.r*1.7);
+
+          ctx.restore();
+        }
+
+        if (elapsed < 2400){
+          confettiAnim = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0,0,w,h);
+          confettiCanvas.classList.remove("show");
+        }
+      };
+
+      requestAnimationFrame(tick);
+    }
+
+    // init
+    applyScales();
+  </script>
+</body>
+</html>
